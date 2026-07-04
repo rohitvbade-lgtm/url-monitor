@@ -24,18 +24,19 @@ public interface HealthCheckRepository extends JpaRepository<HealthCheck, Long> 
             """)
     List<HealthCheck> findLatestForMonitoredUrlIds(Collection<Long> monitoredUrlIds);
 
+    List<HealthCheck> findByMonitoredUrlIdOrderByCheckedAtDescIdDesc(Long monitoredUrlId, Pageable pageable);
+
     @Query("""
             select hc
             from HealthCheck hc
             where hc.monitoredUrl.id = :monitoredUrlId
               and (
-                  :cursorCheckedAt is null
-                  or hc.checkedAt < :cursorCheckedAt
+                  hc.checkedAt < :cursorCheckedAt
                   or (hc.checkedAt = :cursorCheckedAt and hc.id < :cursorId)
               )
             order by hc.checkedAt desc, hc.id desc
             """)
-    List<HealthCheck> findHistoryPage(
+    List<HealthCheck> findHistoryPageBeforeCursor(
             @Param("monitoredUrlId") Long monitoredUrlId,
             @Param("cursorCheckedAt") Instant cursorCheckedAt,
             @Param("cursorId") Long cursorId,
@@ -43,6 +44,6 @@ public interface HealthCheckRepository extends JpaRepository<HealthCheck, Long> 
     );
 
     default List<HealthCheck> findRecentHistory(Long monitoredUrlId, int limit) {
-        return findHistoryPage(monitoredUrlId, null, null, PageRequest.of(0, limit));
+        return findByMonitoredUrlIdOrderByCheckedAtDescIdDesc(monitoredUrlId, PageRequest.of(0, limit));
     }
 }

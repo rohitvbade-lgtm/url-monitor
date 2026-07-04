@@ -101,11 +101,16 @@ public class HealthCheckService {
             Long cursorId,
             int limit
     ) {
-        return healthCheckRepository.findHistoryPage(
+        PageRequest pageRequest = PageRequest.of(0, limit);
+        if (cursorCheckedAt == null || cursorId == null) {
+            return healthCheckRepository.findByMonitoredUrlIdOrderByCheckedAtDescIdDesc(monitoredUrlId, pageRequest);
+        }
+
+        return healthCheckRepository.findHistoryPageBeforeCursor(
                 monitoredUrlId,
                 cursorCheckedAt,
                 cursorId,
-                PageRequest.of(0, limit)
+                pageRequest
         );
     }
 
