@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+MAVEN_VERSION="3.9.9"
+WRAPPER_DIR="$(CDPATH= cd -- "$(dirname "$0")" && pwd)/.mvn"
+MAVEN_DIR="$WRAPPER_DIR/apache-maven-$MAVEN_VERSION"
+MAVEN_TGZ="$WRAPPER_DIR/apache-maven-$MAVEN_VERSION-bin.tar.gz"
+DOWNLOAD_URL="https://archive.apache.org/dist/maven/maven-3/$MAVEN_VERSION/binaries/apache-maven-$MAVEN_VERSION-bin.tar.gz"
+
+if [ ! -x "$MAVEN_DIR/bin/mvn" ]; then
+  mkdir -p "$WRAPPER_DIR"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$DOWNLOAD_URL" -o "$MAVEN_TGZ"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$MAVEN_TGZ" "$DOWNLOAD_URL"
+  else
+    echo "curl or wget is required to download Maven" >&2
+    exit 1
+  fi
+  tar -xzf "$MAVEN_TGZ" -C "$WRAPPER_DIR"
+  rm -f "$MAVEN_TGZ"
+fi
+
+exec "$MAVEN_DIR/bin/mvn" -f "$(dirname "$0")/pom.xml" "$@"

@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: url-monitor-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/url_monitor}
+    username: ${SPRING_DATASOURCE_USERNAME:url_monitor}
+    password: ${SPRING_DATASOURCE_PASSWORD:url_monitor}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.mts.urlmonitor: INFO
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  monitor:
+    connect-timeout: 5s
+    read-timeout: 10s
+    max-concurrency: 8
+    history-limit: 20
+    schedule:
+      initial-delay: 5s
+      fixed-delay: 60s

@@ -1,0 +1,146 @@
+<main class="page">
+  <section class="hero">
+    <div>
+      <h1>Uptime Monitor</h1>
+      <p class="subtitle">
+        Register URLs, see their latest status, and inspect recent health checks.
+      </p>
+    </div>
+    <div class="meta">
+      <span>Refreshes every {{ refreshIntervalMs / 1000 }}s</span>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="primary-column">
+      <form class="add-form" [formGroup]="form" (ngSubmit)="submitUrl()">
+        <label for="url-input">Register a URL</label>
+        <div class="form-row">
+          <input
+            id="url-input"
+            type="url"
+            formControlName="url"
+            placeholder="https://example.com"
+            [class.invalid]="form.controls.url.invalid && form.controls.url.touched"
+          />
+          <button type="submit" [disabled]="submitting">
+            {{ submitting ? 'Adding...' : 'Add URL' }}
+          </button>
+        </div>
+        <p class="error" *ngIf="formError">{{ formError }}</p>
+      </form>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Monitored URLs</h2>
+          <span>{{ urls.length }} active</span>
+        </div>
+
+        <p class="error" *ngIf="generalError">{{ generalError }}</p>
+
+        <div class="table-wrap" *ngIf="!loadingUrls; else loadingUrlsTemplate">
+          <table *ngIf="urls.length > 0; else emptyStateTemplate">
+            <thead>
+            <tr>
+              <th>URL</th>
+              <th>Status</th>
+              <th>Response</th>
+              <th>Last Check</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr
+              *ngFor="let url of urls; trackBy: trackByUrlId"
+              (click)="selectUrl(url)"
+              [class.selected]="selectedUrlId === url.id"
+            >
+              <td class="url-cell">
+                <div>{{ url.url }}</div>
+                <small>Created {{ url.createdAt | date:'medium' }}</small>
+              </td>
+              <td>
+                <span [class]="statusClass(url)">{{ formatStatus(url) }}</span>
+              </td>
+              <td>
+                <ng-container *ngIf="url.latestHealthCheck; else pendingResponse">
+                  {{ url.latestHealthCheck.responseTimeMs }} ms
+                </ng-container>
+              </td>
+              <td>
+                <ng-container *ngIf="url.latestHealthCheck; else pendingResponse">
+                  {{ url.latestHealthCheck.checkedAt | date:'medium' }}
+                </ng-container>
+              </td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="secondary"
+                  (click)="runCheckNow(url); $event.stopPropagation()"
+                  [disabled]="actionUrlId === url.id"
+                >
+                  Check now
+                </button>
+                <button
+                  type="button"
+                  class="danger"
+                  (click)="removeUrl(url); $event.stopPropagation()"
+                  [disabled]="actionUrlId === url.id"
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <aside class="history-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Recent History</h2>
+          <span *ngIf="selectedUrl">{{ selectedUrl.url }}</span>
+        </div>
+
+        <ng-container *ngIf="selectedUrl; else noSelectionTemplate">
+          <div *ngIf="loadingHistory" class="empty-state">Loading history...</div>
+          <div *ngIf="!loadingHistory && history.length === 0" class="empty-state">
+            No checks recorded yet.
+          </div>
+
+          <ul *ngIf="!loadingHistory && history.length > 0" class="history-list">
+            <li *ngFor="let item of history">
+              <div class="history-top">
+                <span [class]="item.up ? 'status up' : 'status down'">{{ item.up ? 'UP' : 'DOWN' }}</span>
+                <span>{{ item.checkedAt | date:'medium' }}</span>
+              </div>
+              <div class="history-bottom">
+                <span>Status code: {{ item.statusCode ?? 'n/a' }}</span>
+                <span>Response: {{ item.responseTimeMs }} ms</span>
+              </div>
+              <p *ngIf="item.errorMessage" class="history-error">{{ item.errorMessage }}</p>
+            </li>
+          </ul>
+        </ng-container>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<ng-template #loadingUrlsTemplate>
+  <div class="empty-state">Loading monitored URLs...</div>
+</ng-template>
+
+<ng-template #emptyStateTemplate>
+  <div class="empty-state">No URLs are being monitored yet.</div>
+</ng-template>
+
+<ng-template #noSelectionTemplate>
+  <div class="empty-state">Select a URL to inspect its recent checks.</div>
+</ng-template>
+
+<ng-template #pendingResponse>
+  <span class="muted">Pending</span>
+</ng-template>
