@@ -23,6 +23,4 @@ public class MonitorProperties {
     @Positive
     private int maxConcurrency = 8;
 
-    @Positive
-    private int historyLimit = 20;
 }

@@ -7,6 +7,7 @@ import com.mts.urlmonitor.model.MonitoredUrl;
 import com.mts.urlmonitor.repository.HealthCheckRepository;
 import com.mts.urlmonitor.repository.MonitoredUrlRepository;
 import java.util.Collection;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -15,6 +16,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -93,8 +95,18 @@ public class HealthCheckService {
     }
 
     @Transactional(readOnly = true)
-    public List<HealthCheck> getRecentHistory(Long monitoredUrlId) {
-        return healthCheckRepository.findRecentHistory(monitoredUrlId, monitorProperties.getHistoryLimit());
+    public List<HealthCheck> getHistoryPage(
+            Long monitoredUrlId,
+            Instant cursorCheckedAt,
+            Long cursorId,
+            int limit
+    ) {
+        return healthCheckRepository.findHistoryPage(
+                monitoredUrlId,
+                cursorCheckedAt,
+                cursorId,
+                PageRequest.of(0, limit)
+        );
     }
 
     private void safelyCheck(MonitoredUrl monitoredUrl) {

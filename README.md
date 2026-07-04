@@ -75,6 +75,32 @@ List all active monitored URLs with the latest health check snapshot.
 
 Return recent health check history for the selected monitored URL.
 
+Query parameters:
+
+- `cursor` optional, pass the `nextCursor` from the previous response to fetch the next page
+
+Page size:
+
+- Fixed at `10` items per response
+
+Response shape:
+
+```json
+{
+  "items": [
+    {
+      "id": 42,
+      "statusCode": 200,
+      "responseTimeMs": 183,
+      "up": true,
+      "errorMessage": null,
+      "checkedAt": "2026-07-05T03:15:00Z"
+    }
+  ],
+  "nextCursor": "2026-07-05T03:15:00Z|42"
+}
+```
+
 ### `DELETE /api/urls/{id}`
 
 Deactivate a monitored URL and remove it from the active dashboard list.

@@ -1,7 +1,7 @@
 package com.mts.urlmonitor.controller;
 
 import com.mts.urlmonitor.dto.CreateMonitoredUrlRequest;
-import com.mts.urlmonitor.dto.HealthCheckHistoryItemResponse;
+import com.mts.urlmonitor.dto.HealthCheckHistoryPageResponse;
 import com.mts.urlmonitor.dto.MonitoredUrlResponse;
 import com.mts.urlmonitor.service.MonitoredUrlService;
 import jakarta.validation.Valid;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,8 +37,11 @@ public class MonitoredUrlController {
     }
 
     @GetMapping("/{id}/history")
-    public List<HealthCheckHistoryItemResponse> getHistory(@PathVariable Long id) {
-        return monitoredUrlService.getRecentHistory(id);
+    public HealthCheckHistoryPageResponse getHistory(
+            @PathVariable Long id,
+            @RequestParam(required = false) String cursor
+    ) {
+        return monitoredUrlService.getRecentHistory(id, cursor);
     }
 
     @DeleteMapping("/{id}")

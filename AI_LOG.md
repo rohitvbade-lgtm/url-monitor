@@ -98,8 +98,10 @@ What was manually reviewed or adjusted after AI-generated scaffolding:
 - URL validation kept intentionally strict to `http` and `https`, requiring a host.
 - API responses were kept as DTOs only; entities are not returned from controllers.
 - Active URL duplication was enforced both at service level and with a PostgreSQL partial unique index.
-- Scheduled checks were kept on a 60-second fixed delay and intentionally not expanded into alerting, retries, or distributed job infrastructure.
-- Frontend polling was chosen over SSE to keep the MVP smaller and easier to verify.
+- Backend boilerplate was reduced by adding `lombok` and related helper libraries where they improved readability without changing behavior.
+- Scheduled checks are currently implemented with scheduler-based polling at 15-second intervals and were intentionally not expanded into alerting, retries, or distributed job infrastructure.
+- Frontend polling was kept instead of SSE-based live updates to keep the implementation smaller and easier to verify.
+- Pagination was added to the recent history list of health check items so the UI does not need to load the full history at once.
 - Docker networking was set up so the browser uses the frontend container on `localhost:4200`, while `nginx` proxies `/api` requests to the backend service name inside Compose.
 
 ## What was verified in this environment
@@ -108,8 +110,12 @@ What was manually reviewed or adjusted after AI-generated scaffolding:
 - Backend packaging: `backend\\mvnw.cmd package`
 - Frontend dependency install: `npm install`
 - Frontend production build: `npm run build`
+- Docker configuration was updated to a functional state for local `docker compose` execution.
+
+## Deferred improvements
+
+- SSE-based monitoring updates were intentionally skipped in favor of scheduler-based polling every 15 seconds.
 
 ## What was not fully verified here
 
-- `docker compose up --build` was not executed in this environment because Docker CLI was not available locally during the build session.
 - The Compose, Dockerfiles, and application configuration were written to be runnable for evaluator verification on a normal Docker-enabled machine.

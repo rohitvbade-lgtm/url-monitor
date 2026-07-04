@@ -27,10 +27,12 @@ export class AppComponent {
 
   urls: MonitoredUrl[] = [];
   history: HealthCheckHistoryItem[] = [];
+  historyNextCursor: string | null = null;
   selectedUrlId: number | null = null;
   loadingUrls = true;
   submitting = false;
   loadingHistory = false;
+  loadingMoreHistory = false;
   actionUrlId: number | null = null;
   formError = '';
   generalError = '';
@@ -88,6 +90,14 @@ export class AppComponent {
     this.loadHistory(url.id);
   }
 
+  loadMoreHistory(): void {
+    if (this.selectedUrlId === null || !this.historyNextCursor || this.loadingHistory || this.loadingMoreHistory) {
+      return;
+    }
+
+    this.loadHistory(this.selectedUrlId, this.historyNextCursor, true);
+  }
+
   runCheckNow(url: MonitoredUrl): void {
     this.actionUrlId = url.id;
 
@@ -119,6 +129,7 @@ export class AppComponent {
         if (this.selectedUrlId === url.id) {
           this.selectedUrlId = null;
           this.history = [];
+          this.historyNextCursor = null;
         }
       },
       error: (error: HttpErrorResponse) => {
@@ -148,16 +159,26 @@ export class AppComponent {
     return url.id;
   }
 
-  private loadHistory(urlId: number): void {
-    this.loadingHistory = true;
+  private loadHistory(urlId: number, cursor: string | null = null, append = false): void {
+    if (append) {
+      this.loadingMoreHistory = true;
+    } else {
+      this.loadingHistory = true;
+      this.history = [];
+      this.historyNextCursor = null;
+    }
 
-    this.api.getHistory(urlId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (history) => {
+    this.api.getHistory(urlId, cursor).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (page) => {
         this.loadingHistory = false;
-        this.history = history;
+        this.loadingMoreHistory = false;
+        this.generalError = '';
+        this.history = append ? [...this.history, ...page.items] : page.items;
+        this.historyNextCursor = page.nextCursor;
       },
       error: (error: HttpErrorResponse) => {
         this.loadingHistory = false;
+        this.loadingMoreHistory = false;
         this.generalError = this.extractErrorMessage(error, 'Unable to load health check history.');
       }
     });
@@ -183,6 +204,7 @@ export class AppComponent {
     if (!selectedStillExists) {
       this.selectedUrlId = null;
       this.history = [];
+      this.historyNextCursor = null;
       return;
     }
 

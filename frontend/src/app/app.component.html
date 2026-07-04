@@ -110,19 +110,32 @@
             No checks recorded yet.
           </div>
 
-          <ul *ngIf="!loadingHistory && history.length > 0" class="history-list">
-            <li *ngFor="let item of history">
-              <div class="history-top">
-                <span [class]="item.up ? 'status up' : 'status down'">{{ item.up ? 'UP' : 'DOWN' }}</span>
-                <span>{{ item.checkedAt | date:'medium' }}</span>
-              </div>
-              <div class="history-bottom">
-                <span>Status code: {{ item.statusCode ?? 'n/a' }}</span>
-                <span>Response: {{ item.responseTimeMs }} ms</span>
-              </div>
-              <p *ngIf="item.errorMessage" class="history-error">{{ item.errorMessage }}</p>
-            </li>
-          </ul>
+          <ng-container *ngIf="!loadingHistory && history.length > 0">
+            <ul class="history-list">
+              <li *ngFor="let item of history">
+                <div class="history-top">
+                  <span [class]="item.up ? 'status up' : 'status down'">{{ item.up ? 'UP' : 'DOWN' }}</span>
+                  <span>{{ item.checkedAt | date:'medium' }}</span>
+                </div>
+                <div class="history-bottom">
+                  <span>Status code: {{ item.statusCode ?? 'n/a' }}</span>
+                  <span>Response: {{ item.responseTimeMs }} ms</span>
+                </div>
+                <p *ngIf="item.errorMessage" class="history-error">{{ item.errorMessage }}</p>
+              </li>
+            </ul>
+
+            <div *ngIf="historyNextCursor" class="history-actions">
+              <button
+                type="button"
+                class="secondary history-load-more"
+                (click)="loadMoreHistory()"
+                [disabled]="loadingMoreHistory"
+              >
+                {{ loadingMoreHistory ? 'Loading...' : 'Load more' }}
+              </button>
+            </div>
+          </ng-container>
         </ng-container>
       </div>
     </aside>

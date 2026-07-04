@@ -10,6 +10,11 @@ export interface HealthCheckHistoryItem extends HealthCheckSnapshot {
   id: number;
 }
 
+export interface HealthCheckHistoryPage {
+  items: HealthCheckHistoryItem[];
+  nextCursor: string | null;
+}
+
 export interface MonitoredUrl {
   id: number;
   url: string;

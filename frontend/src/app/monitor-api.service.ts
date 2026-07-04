@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { HealthCheckHistoryItem, MonitoredUrl } from './monitor.models';
+import { HealthCheckHistoryPage, MonitoredUrl } from './monitor.models';
 
 @Injectable({ providedIn: 'root' })
 export class MonitorApiService {
@@ -24,7 +24,8 @@ export class MonitorApiService {
     return this.http.post<MonitoredUrl>(`${this.baseUrl}/${id}/check-now`, {});
   }
 
-  getHistory(id: number): Observable<HealthCheckHistoryItem[]> {
-    return this.http.get<HealthCheckHistoryItem[]>(`${this.baseUrl}/${id}/history`);
+  getHistory(id: number, cursor: string | null = null): Observable<HealthCheckHistoryPage> {
+    const params = cursor ? new HttpParams().set('cursor', cursor) : undefined;
+    return this.http.get<HealthCheckHistoryPage>(`${this.baseUrl}/${id}/history`, { params });
   }
 }

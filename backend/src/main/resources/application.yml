@@ -36,7 +36,6 @@ app:
     connect-timeout: 5s
     read-timeout: 10s
     max-concurrency: 8
-    history-limit: 20
     schedule:
       initial-delay: 5s
       fixed-delay: 60s
